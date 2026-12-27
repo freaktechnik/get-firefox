@@ -26,6 +26,7 @@ const cli = meow(`
         -e, --extract                Extract archive after download; does not work for dmg and exe files
         -l, --list                   List all platforms and architectures
         -b, --branch <branch>        Release branch to fetch
+        --locale <locale>            Firefox language for download.mozilla.org builds (default en-US)
         -h, --help                   This output
         -v, --version                Version of the tool
         --verbose                    Don't animate output and show detailed progress log. Enabled by default in CI environments
@@ -60,6 +61,9 @@ const cli = meow(`
         list: {
             type: "boolean",
             shortFlag: "l",
+        },
+        locale: {
+            type: "string",
         },
         platform: {
             type: "string",
@@ -120,7 +124,7 @@ else {
         {
             title: "Search latest Firefox",
             task: async (context) => {
-                context.container = getContainer(cli.flags.branch, cli.flags.platform, cli.flags.architecture);
+                context.container = getContainer(cli.flags.branch, cli.flags.platform, cli.flags.architecture, cli.flags.locale);
                 const promises = [
                         context.container.getFileName(),
                         context.container.getFileURL(),

@@ -114,10 +114,11 @@ const PLATFORMS = JSON.parse(await fs.readFile(new URL("./lib/platforms.json", i
      * @param {string} branch - Firefox release branch.
      * @param {string} system - System name.
      * @param {string} [arch] - Architecture name.
+     * @param {string} [locale] - Firefox locale for downloads from download.mozilla.org (default en-US).
      * @returns {Container} The container to describe the Firefox
      *                                          to download.
      */
-    getContainer = (branch, system, arch) => {
+    getContainer = (branch, system, arch, locale) => {
         system = normalizeSystem(system);
         branch = normalizeBranch(branch, system);
         const spec = getDownloadInfo(branch, system),
@@ -130,7 +131,10 @@ const PLATFORMS = JSON.parse(await fs.readFile(new URL("./lib/platforms.json", i
             }
             arch = spec.defaultArch;
         }
-        return new Constructor(spec.arches[arch]);
+        if(locale !== undefined && Constructor !== MDUContainer) {
+            throw new Error("Locale selection is only available for downloads from download.mozilla.org");
+        }
+        return new Constructor(spec.arches[arch], locale);
     },
 
     /**

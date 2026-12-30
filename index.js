@@ -114,10 +114,13 @@ const PLATFORMS = JSON.parse(await fs.readFile(new URL("./lib/platforms.json", i
      * @param {string} branch - Firefox release branch.
      * @param {string} system - System name.
      * @param {string} [arch] - Architecture name.
+     * @param {string} [locale] - Locale of the Firefox build, e.g. "de".
+     *                            Only applies to downloads that offer
+     *                            localized builds.
      * @returns {Container} The container to describe the Firefox
      *                                          to download.
      */
-    getContainer = (branch, system, arch) => {
+    getContainer = (branch, system, arch, locale) => {
         system = normalizeSystem(system);
         branch = normalizeBranch(branch, system);
         const spec = getDownloadInfo(branch, system),
@@ -130,7 +133,10 @@ const PLATFORMS = JSON.parse(await fs.readFile(new URL("./lib/platforms.json", i
             }
             arch = spec.defaultArch;
         }
-        return new Constructor(spec.arches[arch]);
+        return new Constructor({
+            ...spec.arches[arch],
+            locale,
+        });
     },
 
     /**
